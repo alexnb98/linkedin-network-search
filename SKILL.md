@@ -1,6 +1,7 @@
 ---
 name: linkedin-network-search
 description: Use when someone wants to use their own LinkedIn network for a career move - finding people in target roles or companies for a job change, getting warm intros through 2nd-degree connections, or finding freelance clients among owners and founders they are connected to. Also use when they share a LinkedIn Connections.csv or data export, ask "who in my network can help me get into X", "who could hire me as a freelancer", or want outreach messages drafted for contacts.
+compatibility: Works in Claude Code, Codex and Antigravity. Needs Python 3.9+ and, for the full version, a browser tool that can read pages in the user's own logged-in browser (Claude in Chrome, Codex @Chrome, Antigravity browser or Chrome DevTools MCP). Without one it runs on pasted text.
 ---
 
 # LinkedIn network search
@@ -22,12 +23,31 @@ Two goals, one or both per run: **new job** (roles, companies, intros) and
   wall or a rate-limit notice. Tell the user; don't retry that day. Never log in
   for them.
 - **The data stays on this machine.** Save it in `~/.linkedin-network/`
-  (`chmod 700`), never in a git repo. Never send it to another model or service
-  (no Codex, Gemini, other APIs). Repo examples use made-up names only.
+  (`chmod 700`), never in a git repo. Never pass it to any other model, agent
+  or service beyond the one you are running in. Repo examples use made-up names only.
 - Tell the user once, plainly: LinkedIn's rules ban extensions that scrape or
   automate (help article a1341387). Reading at this volume is low risk, not no
   risk. Reported restrictions mostly follow bulk invites/messages or full-list
   exports, and usually lift within a week.
+
+Scripts live in `scripts/` next to this file; run them with `python3 -I`.
+
+## 0. Setup check (first run, or when something fails)
+
+1. Run `python3 -I scripts/doctor.py`. Fix any `NO` line with the `fix` it prints.
+2. Check your own browser tool: open `https://www.linkedin.com/feed/` and read
+   the page text. Three outcomes, say which in one line:
+   - **Works and logged in** (a feed appears): full mode.
+   - **No browser tool, or it isn't connected:** give the one fix for your agent
+     (from `doctor.py --json`, `browser_tool.fix`), then offer to continue in
+     no-browser mode right away.
+   - **Login page:** ask the user to log in in that browser and say "done". Never
+     type their password.
+3. **No-browser mode** (any agent, any time): the user copies their connections
+   page (My Network → Connections, scroll down, Cmd/Ctrl+A, Cmd/Ctrl+C) and
+   pastes it, or attaches an old `Connections.csv`. Save it, then continue from
+   step 3 with what's available: colleague labels and 2nd-degree searches become
+   searches you hand the user to run and paste back; photos are skipped.
 
 ## 1. Define the goal (short, one question at a time)
 
@@ -55,18 +75,19 @@ Pick the first that works:
 | Source | When | How |
 |---|---|---|
 | `Connections.csv` with Company/Position | export made before 20 Dec 2026 | `python3 -I scripts/connections.py inspect FILE` |
-| Their connections page via Claude in Chrome | logged in, extension connected | see below |
-| Pasted text | no browser access | user copies the connections page (Cmd+A, Cmd+C) and pastes |
+| Their connections page via your browser tool | full mode (step 0) | see below |
+| Pasted text | no-browser mode | user copies the connections page and pastes |
 
 From 20 Dec 2026 LinkedIn's export has only name, profile URL and date
 (no company, no title). `inspect` says `mode: reduced` for such a file. Merge an
 old export with a new one by passing both files: older titles fill the gaps.
 
-**Chrome route:** open `https://www.linkedin.com/mynetwork/invite-connect/connections/`.
-Run `await` + the contents of `scripts/collect_connections.js` with the JS tool;
+**Browser route:** open `https://www.linkedin.com/mynetwork/invite-connect/connections/`.
+Run `await` + the contents of `scripts/collect_connections.js` with your
+browser's run-JavaScript tool (no JS tool: scroll the page yourself, then read it as text);
 repeat until it returns `done: true` (it scrolls 8 steps per call, 2-5 s apart,
 and stops on any challenge). Then run `scripts/export_connections.js`, read the
-page with `get_page_text`, and write the lines between `LNS-BEGIN` and `LNS-END`
+page text (`get_page_text` in Claude in Chrome), and write the lines between `LNS-BEGIN` and `LNS-END`
 to `~/.linkedin-network/connections-YYYY-MM-DD.txt` under a `#` header line.
 Every later step works on that file: one LinkedIn pass per refresh, not per question.
 
@@ -76,9 +97,9 @@ Headlines miss this, and it changes everything (you don't ask a current
 colleague how to get hired at your own company; an ex-colleague is the warmest
 contact you have).
 
-1. Read `linkedin.com/in/me/details/experience/` with `get_page_text` → employers.
+1. Read `linkedin.com/in/me/details/experience/` as page text (`get_page_text` in Claude in Chrome) → employers.
 2. Per employer: `linkedin.com/search/results/people/?keywords=EMPLOYER&network=%5B%22F%22%5D&page=N`.
-   Read with `get_page_text`; each card has a `Current: … at X` or `Past: … at X`
+   Read as page text (`get_page_text` in Claude in Chrome); each card has a `Current: … at X` or `Past: … at X`
    line. Go page by page; stop at the first page with no such line, or at 10.
 3. Save `~/.linkedin-network/relations-YYYY-MM-DD.txt` as `name » colleague (X)` /
    `name » ex-colleague (X, role)`.
@@ -164,5 +185,6 @@ page is and what to do first.
 | Suggesting a current colleague for a job search | Run step 3 before ranking |
 | "Vice President" or "Principal Engineer" counted as owner | Script excludes these; still read the list |
 | Topic keywords in 2nd-degree search | Search title + company |
-| Pasting the JS result to get rows (cut at ~1000 chars) | Use `export_connections.js` + `get_page_text` |
+| Pasting the JS result to get rows (Claude in Chrome cuts it at ~1000 chars) | Use `export_connections.js`, then read the page text |
+| Skipping step 0 and failing halfway | Run the doctor and the browser check first |
 | Re-reading LinkedIn for each new question | Work from the saved file |

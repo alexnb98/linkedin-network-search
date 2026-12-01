@@ -25,20 +25,33 @@ The result is one page that opens in your browser:
 **No code (ChatGPT or Claude.ai):** copy your connections page from LinkedIn
 and paste it with the prompt in [`prompts/paste-into-chatgpt.md`](prompts/paste-into-chatgpt.md).
 
-**Claude Code (full version):** reads your list through Claude in Chrome,
-labels colleagues and ex-colleagues, finds 2nd-degree people with the mutual
-connection who can introduce you, and builds the page with photos.
+**Claude Code, Codex or Antigravity (full version):** reads your list through
+your own logged-in browser, labels colleagues and ex-colleagues, finds
+2nd-degree people with the mutual connection who can introduce you, and builds
+the page with photos.
 
-```bash
-git clone https://github.com/alexnb98/linkedin-network-search ~/.claude/skills/linkedin-network-search
-```
+## Install
 
-Then ask Claude Code something like *"Who in my LinkedIn network could help me
-move into product marketing?"*. The skill asks three short questions to
-pin down your goal first.
+You need Python 3.9+ and, for the full version, a browser your agent can use
+that is logged in to LinkedIn.
 
-Needs: Claude Code, the Claude in Chrome extension logged in to your LinkedIn,
-Python 3.9+ (standard library only).
+1. Put this folder in your agent's skills folder:
+
+   | Agent | Command |
+   |---|---|
+   | Claude Code | `git clone https://github.com/alexnb98/linkedin-network-search ~/.claude/skills/linkedin-network-search` |
+   | Codex | `git clone https://github.com/alexnb98/linkedin-network-search ~/.agents/skills/linkedin-network-search` (restart Codex) |
+   | Antigravity | `git clone https://github.com/alexnb98/linkedin-network-search ~/.gemini/config/skills/linkedin-network-search` (then `/skills reload`) |
+
+2. Connect a browser:
+   - **Claude Code:** install [Claude in Chrome](https://code.claude.com/docs/en/chrome), then run `/chrome` (or start with `claude --chrome`).
+   - **Codex app:** Settings → Computer Use, install the browser extension, then write `@Chrome` in the chat.
+   - **Antigravity:** use the built-in browser and log in to LinkedIn there once, or run `/browser` to connect your own Chrome.
+3. Ask: *"Who in my LinkedIn network could help me move into product marketing?"*
+
+On the first run the skill checks its own setup (`scripts/doctor.py` plus a
+quick look at linkedin.com) and tells you in one line what's missing and how
+to fix it. No browser? It carries on with your pasted connections page instead.
 
 ## How it works
 
@@ -96,6 +109,7 @@ have an older export, keep it: pass both files and the old titles fill the gaps.
 | `scripts/collect_connections.js`, `export_connections.js` | Read your connections page while scrolling |
 | `scripts/photo_snapshot.js`, `photo_copy_button.js`, `save_photos.py` | Small photos for the shortlist |
 | `scripts/render_page.py` | Builds the page (`--theme purposeful` or `paper`) |
+| `scripts/doctor.py` | Setup check with one fix per problem |
 | `prompts/paste-into-chatgpt.md` | The no-code version |
 | `examples/` | Made-up CSVs and a sample plan |
 | `tests/` | `python3 -I -m unittest discover -s tests` |
