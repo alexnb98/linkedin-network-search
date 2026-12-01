@@ -114,6 +114,13 @@ have an older export, keep it: pass both files and the old titles fill the gaps.
 | `examples/` | Made-up CSVs and a sample plan |
 | `tests/` | `python3 -I -m unittest discover -s tests` |
 
+## Something didn't work? Ideas?
+
+This is early. If a step breaks or something could be better, please
+[open an issue](https://github.com/alexnb98/linkedin-network-search/issues)
+or send a pull request, even a small one. Never paste real names or
+connection data into an issue; describe the problem with made-up examples.
+
 ## Credits
 
 Ideas from [tdimino/linkedin-export](https://skills.sh/tdimino/claude-code-minoan/linkedin-export)
