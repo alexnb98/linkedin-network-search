@@ -19,14 +19,15 @@ Two goals, one or both per run: **new job** (roles, companies, intros) and
   people), up to 10 search pages for colleague labels, up to 4 search pages for
   2nd-degree people, up to 10 profile pages. Wait 2-5 s between page loads.
   Never read every profile.
-- **Stop at once** on a CAPTCHA, "unusual activity", a security check, a login
-  wall or a rate-limit notice. Tell the user; don't retry that day. Never log in
-  for them.
+- **Stop at once** on a CAPTCHA, "unusual activity", a security check or a
+  rate-limit notice, and on a login wall that appears mid-run. Tell the user;
+  don't retry that day. Never log in for them. (Being logged out before you
+  start is not a stop: step 0 asks them to log in once.)
 - **The data stays on this machine.** Save it in `~/.linkedin-network/`
   (`chmod 700`), never in a git repo. Never pass it to any other model, agent
   or service beyond the one you are running in. Repo examples use made-up names only.
-- Tell the user once, plainly: LinkedIn's rules ban extensions that scrape or
-  automate (help article a1341387). Reading at this volume is low risk, not no
+- In your first reply (with the step 0 result) tell the user once, plainly:
+  LinkedIn's rules ban extensions that scrape or automate (help article a1341387). Reading at this volume is low risk, not no
   risk. Reported restrictions mostly follow bulk invites/messages or full-list
   exports, and usually lift within a week.
 
@@ -41,18 +42,27 @@ Scripts live in `scripts/` next to this file; run them with `python3 -I`.
    - **No browser tool, or it isn't connected:** give the one fix for your agent
      (from `doctor.py --json`, `browser_tool.fix`), then offer to continue in
      no-browser mode right away.
-   - **Login page:** ask the user to log in in that browser and say "done". Never
-     type their password.
+   - **Login page:** ask the user to log in in that browser and say "done", and
+     start the goal questions (step 1) while you wait. Never type their
+     password. After "done", check once more; still logged out, or they'd rather
+     not: no-browser mode.
 3. **No-browser mode** (any agent, any time): the user copies their connections
    page (My Network → Connections, scroll down, Cmd/Ctrl+A, Cmd/Ctrl+C) and
-   pastes it, or attaches an old `Connections.csv`. Save it, then continue from
-   step 3 with what's available: colleague labels and 2nd-degree searches become
-   searches you hand the user to run and paste back; photos are skipped.
+   pastes it, or attaches an old `Connections.csv`. Check the paste: say how many
+   people you found and name the first three; fewer than expected means they
+   should scroll further and copy again. Save it as in step 2 (no write access?
+   keep it in this conversation only and say so), then go on with step 3.
+   Without a browser: ask for their current and past employers instead of
+   reading their profile, and turn every search in steps 3 and 5 into a
+   handoff: "Open this link: <search URL>. Select all, copy, paste it here."
+   Photos are skipped.
 
 ## 1. Define the goal (short, one question at a time)
 
 The goal heads the page and drives every search, so get it sharp first.
-Ask these one at a time, each with 2-4 example answers they can pick or edit:
+Skip any question their request already answers ("help me get into UX
+research" answers 1 and 2: confirm, don't re-ask). Ask the rest one at a time,
+each with 2-4 example answers they can pick or edit:
 
 1. **What are you after?** A new job, freelance clients, or both.
 2. **Job:** which role, in a few words ("content strategist", "product marketing").
