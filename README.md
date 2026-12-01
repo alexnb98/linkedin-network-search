@@ -1,5 +1,9 @@
 # LinkedIn network search
 
+![Claude Code reads your LinkedIn connections, finds who can help with your goal, and drafts a message you send yourself](docs/demo.gif)
+
+Find out in seconds who in your network can help with your next career move.
+
 Turn your own LinkedIn network into a short list of people to message for a
 career move, why each one, and a draft you can send by hand. It works for two
 goals:
