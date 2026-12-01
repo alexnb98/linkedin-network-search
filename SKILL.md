@@ -1,0 +1,168 @@
+---
+name: linkedin-network-search
+description: Use when someone wants to use their own LinkedIn network for a career move - finding people in target roles or companies for a job change, getting warm intros through 2nd-degree connections, or finding freelance clients among owners and founders they are connected to. Also use when they share a LinkedIn Connections.csv or data export, ask "who in my network can help me get into X", "who could hire me as a freelancer", or want outreach messages drafted for contacts.
+---
+
+# LinkedIn network search
+
+Turns a person's own LinkedIn network into a short list of people to message,
+why each one, and a ready draft, shown as one page that opens in the browser.
+Two goals, one or both per run: **new job** (roles, companies, intros) and
+**freelance** (owners and founders who might buy the offer).
+
+## Rules that never bend
+
+- **Never click Connect, Message, Follow, Send or any button on LinkedIn.** Only
+  navigate, scroll and read. The user sends every message by hand.
+- **Stay small.** Per run: the connections list once (≈1 scroll step per 10
+  people), up to 10 search pages for colleague labels, up to 4 search pages for
+  2nd-degree people, up to 10 profile pages. Wait 2-5 s between page loads.
+  Never read every profile.
+- **Stop at once** on a CAPTCHA, "unusual activity", a security check, a login
+  wall or a rate-limit notice. Tell the user; don't retry that day. Never log in
+  for them.
+- **The data stays on this machine.** Save it in `~/.linkedin-network/`
+  (`chmod 700`), never in a git repo. Never send it to another model or service
+  (no Codex, Gemini, other APIs). Repo examples use made-up names only.
+- Tell the user once, plainly: LinkedIn's rules ban extensions that scrape or
+  automate (help article a1341387). Reading at this volume is low risk, not no
+  risk. Reported restrictions mostly follow bulk invites/messages or full-list
+  exports, and usually lift within a week.
+
+## 1. Define the goal (short, one question at a time)
+
+The goal heads the page and drives every search, so get it sharp first.
+Ask these one at a time, each with 2-4 example answers they can pick or edit:
+
+1. **What are you after?** A new job, freelance clients, or both.
+2. **Job:** which role, in a few words ("content strategist", "product marketing").
+   **Freelance:** what you'd do for whom ("websites and copy for small businesses").
+3. **What must the place have?** One or two must-haves: a mission, a size, a
+   city or remote, an industry. If they share a values or energy profile (for
+   example from Purposeful), pull the must-haves from it and ask them to confirm.
+
+Then write each goal as ONE line of up to 12 words, with one or two key words
+in `*…*` (the page shows them in italic serif), and ask "Is this your goal?"
+with the line shown. Example: `A content strategy role at a company that *helps people learn*`.
+Turn the answers into search terms yourself: 2-4 title phrases, target
+companies or kinds of company, location. Don't ask for employers (step 3 finds
+them) or the drafts' language (default: each contact's headline language).
+
+## 2. Get the list of connections
+
+Pick the first that works:
+
+| Source | When | How |
+|---|---|---|
+| `Connections.csv` with Company/Position | export made before 20 Dec 2026 | `python3 -I scripts/connections.py inspect FILE` |
+| Their connections page via Claude in Chrome | logged in, extension connected | see below |
+| Pasted text | no browser access | user copies the connections page (Cmd+A, Cmd+C) and pastes |
+
+From 20 Dec 2026 LinkedIn's export has only name, profile URL and date
+(no company, no title). `inspect` says `mode: reduced` for such a file. Merge an
+old export with a new one by passing both files: older titles fill the gaps.
+
+**Chrome route:** open `https://www.linkedin.com/mynetwork/invite-connect/connections/`.
+Run `await` + the contents of `scripts/collect_connections.js` with the JS tool;
+repeat until it returns `done: true` (it scrolls 8 steps per call, 2-5 s apart,
+and stops on any challenge). Then run `scripts/export_connections.js`, read the
+page with `get_page_text`, and write the lines between `LNS-BEGIN` and `LNS-END`
+to `~/.linkedin-network/connections-YYYY-MM-DD.txt` under a `#` header line.
+Every later step works on that file: one LinkedIn pass per refresh, not per question.
+
+## 3. Label colleagues and ex-colleagues
+
+Headlines miss this, and it changes everything (you don't ask a current
+colleague how to get hired at your own company; an ex-colleague is the warmest
+contact you have).
+
+1. Read `linkedin.com/in/me/details/experience/` with `get_page_text` → employers.
+2. Per employer: `linkedin.com/search/results/people/?keywords=EMPLOYER&network=%5B%22F%22%5D&page=N`.
+   Read with `get_page_text`; each card has a `Current: … at X` or `Past: … at X`
+   line. Go page by page; stop at the first page with no such line, or at 10.
+3. Save `~/.linkedin-network/relations-YYYY-MM-DD.txt` as `name » colleague (X)` /
+   `name » ex-colleague (X, role)`.
+
+## 4. Match (script first, judgment second)
+
+```bash
+python3 -I scripts/connections.py roles FILE --terms "content strategist,product marketing manager" \
+  --adjacent "content,brand,communications" --companies "Acme,Globex" --exclude "CURRENT EMPLOYER"
+python3 -I scripts/connections.py owners FILE --buyers "head of marketing,marketing manager" --exclude "CURRENT EMPLOYER"
+```
+
+`--terms` must be real title phrases ("product manager", not "product": a bare
+word pulls in designers and salespeople). Then read every hit yourself:
+
+- New job: drop current colleagues and pure keyword matches. Keep people in the
+  target role, people at target companies, and ex-colleagues who made a similar move.
+- Freelance: sort into **likely clients** (owners of small businesses whose work
+  matches the offer), **partners** (people who already sell the same thing:
+  refer, don't pitch) and **unsure**. Also scan non-owner headlines for own
+  practices the script misses ("eigene Kanzlei", "my studio").
+- Count which industries the owners are in; the biggest group may be a niche.
+
+## 5. 2nd-degree people (2-4 searches, page 1 only)
+
+`linkedin.com/search/results/people/?keywords=TITLE%20COMPANY&network=%5B%22S%22%5D&geoUrn=%5B%22GEO%22%5D`
+(Germany `101282230`, UK `101165590`). Each card names the mutual connections:
+that person is the intro. Search by **title + company**; topic words like
+"mental health" match anywhere on a profile and return generic results.
+Prefer intros through an ex-colleague or someone the user knows well.
+
+## 6. Drafts
+
+- **Advice request (1st degree):** under 75 words, one question they can answer
+  in a minute, one line on why them (shared past, their move, their company).
+  No CV, no "pick your brain", no job ask.
+- **Intro request (to the mutual):** two sentences to the mutual plus a
+  forwardable 1-2 line blurb in quotes.
+- **Freelance:** 3-4 lines: what you do in their words, one example task, a free
+  30-minute look at one workflow, "no pitch". For partners: offer referrals both ways.
+- Match their language and the warmth of the relationship. Never invent facts
+  about them; if unsure, ask the user.
+
+## 7. Photos (optional, shortlist only)
+
+Per shortlisted person, and per mutual in a `via`, one name search
+(`/search/results/people/?keywords=FIRST%20LAST&network=%5B%22F%22%5D`, `S` for 2nd degree),
+wait 3 s, run `scripts/photo_snapshot.js` with `__NAME__` replaced. Never open
+their profile for this: profile visits notify them. Then run
+`scripts/photo_copy_button.js`, click the button by `find` ref, and save:
+
+```bash
+pbpaste | python3 -I scripts/save_photos.py ~/.linkedin-network/photos-DATE.json
+```
+
+(`pbpaste` needs the shell sandbox off.) Never retype image data by hand: it
+corrupts. Clean up in the tab: remove `#lns-copy` and the `lns-` sessionStorage keys.
+
+## 8. The page
+
+Write a plan JSON (shape in `examples/plan.sample.json`: goals → people with
+`why`, `message`, `relation` or `via`, `url`), 4-6 people per goal, best first.
+Mark one or two words of each goal with `*…*` for the italic serif accent.
+Then:
+
+```bash
+python3 -I scripts/render_page.py ~/.linkedin-network/plan-DATE.json ~/.linkedin-network/plan-DATE.html \
+  --photos ~/.linkedin-network/photos-DATE.json
+open ~/.linkedin-network/plan-DATE.html
+```
+
+Default theme `purposeful` follows the Purposeful design system (white cards on
+`#fafafa`, Inter with an italic Instrument Serif accent, navy `#172B36` pill
+buttons, mint markers, coral-to-gold only on the "sent" progress bar). `--theme paper`
+is an editorial list. Each person gets Copy message, Open profile and Mark as
+sent; ticks stay in that browser only. Reply in chat with 2 lines: where the
+page is and what to do first.
+
+## Common mistakes
+
+| Mistake | Fix |
+|---|---|
+| Suggesting a current colleague for a job search | Run step 3 before ranking |
+| "Vice President" or "Principal Engineer" counted as owner | Script excludes these; still read the list |
+| Topic keywords in 2nd-degree search | Search title + company |
+| Pasting the JS result to get rows (cut at ~1000 chars) | Use `export_connections.js` + `get_page_text` |
+| Re-reading LinkedIn for each new question | Work from the saved file |

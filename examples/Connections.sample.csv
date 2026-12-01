@@ -1,0 +1,25 @@
+Notes:
+"When exporting your connection data, you may notice that some of the email addresses are missing. You will only see email addresses for connections who have allowed their connections to see or download their email address using this setting https://www.linkedin.com/psettings/privacy/email. You can learn more here https://www.linkedin.com/help/linkedin/answer/261"
+
+First Name,Last Name,URL,Email Address,Company,Position,Connected On
+Ada,Fictional,https://www.linkedin.com/in/example-ada,,Northwind Media,Content Strategist,12 Mar 2024
+Ben,Sample,https://www.linkedin.com/in/example-ben,ben@example.com,Contoso Bank,Product Marketing Manager,03 Jan 2023
+Cleo,Placeholder,https://www.linkedin.com/in/example-cleo,,Fabrikam Studio,Founder & Creative Director,22 Aug 2022
+Dev,Testperson,https://www.linkedin.com/in/example-dev,,Tailspin Toys,Senior Product Marketing Manager,09 Feb 2025
+Eli,Mockname,https://www.linkedin.com/in/example-eli,,Self-employed,Freelance Copywriter,17 Jun 2021
+Fay,Demo,https://www.linkedin.com/in/example-fay,,Wingtip Bakery Ltd,Owner,30 Nov 2020
+Gus,Example,https://www.linkedin.com/in/example-gus,,Adventure Works,Managing Director,05 May 2024
+Hana,Fakely,https://www.linkedin.com/in/example-hana,,Contoso Bank,Executive Assistant to the CEO,14 Oct 2025
+Ivo,Notreal,https://www.linkedin.com/in/example-ivo,,Litware Consulting,Partner Manager,01 Jul 2023
+Jo,Invented,https://www.linkedin.com/in/example-jo,,Northwind Media,Head of Content,19 Sep 2024
+Kai,Madeup,https://www.linkedin.com/in/example-kai,,Blue Yonder Dental,Practice Owner,08 Apr 2022
+Lea,Synth,https://www.linkedin.com/in/example-lea,,Proseware GmbH,Geschäftsführerin,27 Jan 2025
+Max,Dummy,https://www.linkedin.com/in/example-max,,Tailspin Toys,Head of Marketing,11 Nov 2023
+Nia,Sampleton,https://www.linkedin.com/in/example-nia,,Coho Vineyard,Co-Founder & CEO,02 Mar 2026
+Oli,Mock,https://www.linkedin.com/in/example-oli,,Woodgrove Financial,Communications Manager,15 Dec 2019
+Pia,Fixture,https://www.linkedin.com/in/example-pia,,Graphic Design Institute,Brand & Content Lead,23 Jul 2025
+Raj,Stub,https://www.linkedin.com/in/example-raj,,Margie's Travel,MD,04 Oct 2021
+Sam,Faux,https://www.linkedin.com/in/example-sam,,Woodgrove Financial,Partnerships Director,18 Feb 2024
+Uma,Lookalike,https://www.linkedin.com/in/example-uma,,Northwind Media,Vice President Marketing,02 Feb 2024
+Vic,Lookalike,https://www.linkedin.com/in/example-vic,,Contoso Bank,Principal Engineer,02 Feb 2024
+Wes,Lookalike,https://www.linkedin.com/in/example-wes,,Tailspin Toys,Sales Leader | 2x President's Club,02 Feb 2024

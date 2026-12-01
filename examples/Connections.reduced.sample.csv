@@ -1,0 +1,8 @@
+Notes:
+"Example of an export made on or after 20 Dec 2026: name, profile URL and connection date only."
+
+First Name,Last Name,URL,Connected On
+Ada,Fictional,https://www.linkedin.com/in/example-ada,12 Mar 2024
+Ben,Sample,https://www.linkedin.com/in/example-ben,03 Jan 2023
+Cleo,Placeholder,https://www.linkedin.com/in/example-cleo,22 Aug 2022
+Tom,Newcontact,https://www.linkedin.com/in/example-tom,21 Dec 2026

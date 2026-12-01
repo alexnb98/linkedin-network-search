@@ -1,0 +1,43 @@
+{
+ "date": "1 Dec 2026",
+ "stats": "18 connections read (synthetic example)",
+ "goals": [
+  {
+   "label": "New job",
+   "goal": "A content strategy or *product marketing* role",
+   "summary": "Start with people already in the role. Ask for one thing each.",
+   "people": [
+    {
+     "name": "Ada Fictional",
+     "relation": "ex-colleague",
+     "role": "Content Strategist, Northwind Media",
+     "why": "Does the exact job you want, and you worked together before.",
+     "message": "Hi Ada, hope you're well! I'm moving from editing into content strategy and you made a similar move. What helped you most in your first months? Even one tip would help a lot.",
+     "url": "https://www.linkedin.com/in/example-ada"
+    },
+    {
+     "name": "Dev Testperson",
+     "via": "Ben Sample",
+     "role": "Senior Product Marketing Manager, Tailspin Toys",
+     "why": "Product marketing at a company you like. Ben can introduce you.",
+     "message": "Hi Ben, quick favour: could you introduce me to Dev at Tailspin? I'm moving into product marketing and would love 15 minutes of his view.\n\n\"Sam is an editor moving into product marketing and would value a short chat.\"",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "label": "Freelance",
+   "goal": "Small businesses that need *better words* on their website",
+   "people": [
+    {
+     "name": "Fay Demo",
+     "relation": "",
+     "role": "Owner, Wingtip Bakery",
+     "why": "Owner of a small local business with a dated website.",
+     "message": "Hi Fay, I write website and marketing copy for small businesses. Would a free rewrite of your homepage intro be useful? No strings, I'm building my portfolio.",
+     "url": "https://www.linkedin.com/in/example-fay"
+    }
+   ]
+  }
+ ]
+}
